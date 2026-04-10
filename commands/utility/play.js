@@ -6,7 +6,6 @@ const cheerio = require("cheerio");
 const iconv = require("iconv-lite");
 
 const player = createAudioPlayer();
-const resource = createAudioResource('https://icecast.omroep.nl/radio2-sterrennl-mp3');
 
 let infoMessage = null;
 let prevTitle = '';
@@ -17,6 +16,8 @@ module.exports = {
         .setName('play')
         .setDescription('Joins your voice channel for a little party!'),
     async execute(interaction) {
+        const resource = createAudioResource('https://icecast.omroep.nl/radio2-sterrennl-mp3');
+
         let startMessage = null;
         let inactivityCount = 0;
         let isDestroyed = false;
@@ -61,12 +62,14 @@ module.exports = {
                     console.error('Start message kon niet worden verwijderd:', err);
                 }
             }
+
+            // start the radio and send default msg
+            player.play(resource);
+            connection.subscribe(player);
+
             console.log('Jan paparazzi is erbij hoor!');
         });
 
-        // start the radio and send default msg
-        player.play(resource);
-        connection.subscribe(player);
         infoMessage = await interaction.channel.send('Info ophalen...');
 
         // send info message and delete starting message
@@ -75,7 +78,7 @@ module.exports = {
         // refresh info message every 5 seconds
         if (interval) clearInterval(interval);
         interval = setInterval(async () => {
-            displayInfo;
+            await displayInfo();
 
             // members var to check how many users are in vc
             let members = voiceChannel.members.map(member => member);
