@@ -15,7 +15,9 @@ module.exports = {
             return;
         } else {
             try {
-                const response = await fetch("http://live.dabmonitor.nl:8692/data/8001/8212/");
+                const response = await fetch("http://live.dabmonitor.nl:8692/data/8001/8212/", {
+                    signal: AbortSignal.timeout(5000),
+                });
 
                 const buffer = await response.arrayBuffer();
                 const html = await iconv.decode(Buffer.from(buffer), 'latin1');
