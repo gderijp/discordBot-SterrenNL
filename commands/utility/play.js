@@ -1,11 +1,12 @@
 const { SlashCommandBuilder } = require("discord.js");
-const { VoiceConnectionStatus } = require('@discordjs/voice');
-const { joinVoiceChannel } = require('@discordjs/voice');
-const { createAudioPlayer, createAudioResource } = require('@discordjs/voice');
+const { VoiceConnectionStatus, entersState, joinVoiceChannel, getVoiceConnection, createAudioPlayer, createAudioResource } = require('@discordjs/voice');
 const cheerio = require("cheerio");
 const iconv = require("iconv-lite");
 
 const player = createAudioPlayer();
+player.on('error', error => {
+    console.error('Audio player error:', error.message);
+});
 
 let infoMessage = null;
 let prevTitle = '';
@@ -16,8 +17,6 @@ module.exports = {
         .setName('play')
         .setDescription('Joins your voice channel for a little party!'),
     async execute(interaction) {
-        const resource = createAudioResource('https://icecast.omroep.nl/radio2-sterrennl-mp3');
-
         let startMessage = null;
         let inactivityCount = 0;
         let isDestroyed = false;
@@ -41,34 +40,45 @@ module.exports = {
         // delete message if info message was loaded
         startMessage = await interaction.reply('Ik join hoor wacht effe');
 
-        // join vc
+        // destroy any existing stale connection
         const voiceChannel = interaction.member.voice.channel;
+        const existing = getVoiceConnection(voiceChannel.guild.id);
+        if (existing) existing.destroy();
+
+        // join vc
         const connection = joinVoiceChannel({
             channelId: voiceChannel.id,
             guildId: voiceChannel.guild.id,
             adapterCreator: voiceChannel.guild.voiceAdapterCreator,
         });
 
-        // remove start msg upon joining vc
-        connection.on(VoiceConnectionStatus.Ready, async () => {
-            // message should exist before deleting
-            if (startMessage) {
-                try {
-                    const fetchedMessage = await interaction.fetchReply();
-                    if (fetchedMessage) {
-                        await startMessage.delete();
-                    }
-                } catch (err) {
-                    console.error('Start message kon niet worden verwijderd:', err);
+        // wait for connection to be ready
+        try {
+            await entersState(connection, VoiceConnectionStatus.Ready, 30_000);
+        } catch (err) {
+            connection.destroy();
+            console.error('Voice connection failed:', err);
+            return interaction.followUp('Kon niet verbinden met het voice channel :(');
+        }
+
+        // remove start message
+        if (startMessage) {
+            try {
+                const fetchedMessage = await interaction.fetchReply();
+                if (fetchedMessage) {
+                    await startMessage.delete();
                 }
+            } catch (err) {
+                console.error('Start message kon niet worden verwijderd:', err);
             }
+        }
 
-            // start the radio and send default msg
-            player.play(resource);
-            connection.subscribe(player);
+        // start the radio
+        const resource = createAudioResource('https://icecast.omroep.nl/radio2-sterrennl-mp3');
+        connection.subscribe(player);
+        player.play(resource);
 
-            console.log('Jan paparazzi is erbij hoor!');
-        });
+        console.log('Jan paparazzi is erbij hoor!');
 
         infoMessage = await interaction.channel.send('Info ophalen...');
 
@@ -133,7 +143,9 @@ async function displayInfo() {
     if (!infoMessage) return;
 
     try {
-        const response = await fetch("http://live.dabmonitor.nl:8692/data/8001/8212/");
+        const response = await fetch("http://live.dabmonitor.nl:8692/data/8001/8212/", {
+            signal: AbortSignal.timeout(5000),
+        });
         const buffer = await response.arrayBuffer();
         const html = iconv.decode(Buffer.from(buffer), 'latin1');
         const $ = cheerio.load(html);
@@ -169,7 +181,8 @@ async function displayInfo() {
             }
         }
     } catch (err) {
-        infoMessage.edit('Kon informatie niet ophalen');
-        console.error(err);
+        if (err.name !== 'TimeoutError' && err.cause?.code !== 'ETIMEDOUT') {
+            console.error('Fout bij ophalen info:', err);
+        }
     }
 }
