@@ -7,10 +7,10 @@ module.exports = {
     name: Events.ClientReady,
     once: true,
     execute(client) {
+        // clear console
         const rows = process.stdout.rows;
         process.stdout.write('\n'.repeat(rows) + '\x1b[H')
 
-        // console.log(`KLAAR OM TE ZUIPHUHHHh!!! Ingelogd als ${client.user.displayName} jonguh!`);
         console.log('┌──────────────────────────────────────────────────────────────────────────────────────┐\n' +
             '│ ░█░█░█░░░█▀█░█▀█░█▀▄░░░█▀█░█▄█░░░▀█▀░█▀▀░░░▀▀█░█░█░▀█▀░█▀█░█░█░█░█░█░█░█░█░█░█░█░█░█ │\n' +
             '│ ░█▀▄░█░░░█▀█░█▀█░█▀▄░░░█░█░█░█░░░░█░░█▀▀░░░▄▀░░█░█░░█░░█▀▀░█░█░█▀█░█▀█░█▀█░█▀█░▀░▀░▀ │\n' +

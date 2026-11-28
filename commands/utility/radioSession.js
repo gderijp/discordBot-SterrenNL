@@ -1,8 +1,10 @@
+const { Readable } = require("node:stream");
 const cheerio = require("cheerio");
 const iconv = require("iconv-lite");
 const {
     createAudioPlayer,
-    createAudioResource
+    createAudioResource,
+    StreamType,
 } = require("@discordjs/voice");
 const CONFIG = {
     RADIO_URL: 'https://icecast.omroep.nl/radio2-sterrennl-mp3',
@@ -45,8 +47,18 @@ class RadioSession {
 
     async start() {
         try {
-            // play audio
-            const resource = createAudioResource(CONFIG.RADIO_URL);
+            // Fetch the stream in Node and pipe it into ffmpeg's stdin. The
+            // ffmpeg-static Linux build is statically linked and cannot resolve
+            // hostnames itself, so ffmpeg must never be given the URL directly.
+            const response = await fetch(CONFIG.RADIO_URL);
+            if (!response.ok || !response.body) {
+                throw new Error(`Radio stream returned HTTP ${response.status}`);
+            }
+
+            const resource = createAudioResource(Readable.fromWeb(response.body), {
+                inputType: StreamType.Arbitrary,
+            });
+
             this.connection.subscribe(this.player);
             this.player.play(resource);
             console.log('Jan paparazzi is erbij hoor!')

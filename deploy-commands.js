@@ -5,7 +5,6 @@ const token = process.env.TOKEN;
 const fs = require('node:fs');
 const path = require('node:path');
 
-
 // run this code (top right) to insert new commands in bot
 const commands = [];
 // Grab all the command folders from the commands directory you created earlier
