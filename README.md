@@ -12,12 +12,13 @@ This bot has multiple features commands:
 4. `/info`: Display information about the current song playing, including artist name.
 
 ## Requirements
-- Make sure you've got Node.js installed
+- Docker or Node.js 22.12 or newer to run it directly
 
 ## Installation
 1. Clone the repository:
     ```
     git clone https://github.com/gderijp/discordBot-SterrenNL.git
+    cd discordBot-SterrenNL
     ```
 
 ## Usage
@@ -30,17 +31,20 @@ This bot has multiple features commands:
     1. After creation, insert your bot's token and client id in the right fields in `.env.example`
     2. Rename `.env.example` to `.env`
 
-2. Install node:
+2. Run with Docker (recommended):
+    ```
+    make up
+    ```
+    Builds and starts the bot in the foreground; slash commands are registered automatically on startup.
+
+3. Or run with Node.js:
     ```
     npm install
-    ```
-3. Run the bot
-    ```
     node .
     ```
-    or:
+    Then register the slash commands once:
     ```
-    node index.js
+    node deploy-commands.js
     ```
 
 ### Note
@@ -48,7 +52,12 @@ This bot has multiple features commands:
 ```
 node deploy-commands.js
 ```
-- If you wish to change the radio station, I advise you to visit [this site](https://www.webradiostreams.nl/) or other sites with a mp3-link to listen to the radio live. After finding your favorite station, head to `play.js` and change the `resource = createAudioResource('https://icecast.omroep.nl/radio2-sterrennl-mp3');` to your preferred station.
+When running with Docker this happens automatically on every container start.
+- If you wish to change the radio station, I advise you to visit [this site](https://www.webradiostreams.nl/) or other sites with a mp3-link to listen to the radio live. After finding your favorite station, change `RADIO_URL` in `commands/utility/radioSession.js` to your preferred station.
+- When running with Docker, code changes only take effect after rebuilding:
+```
+make up
+```
 
 ## Notes
 Contributions are welcome! If you find any bugs, feel free to let me know (or pretend they don't exist :p).
