@@ -27,8 +27,8 @@ This bot has multiple features commands:
 
 ### Create your own bot:
 1. Create a new bot [here](discord.com/developers/applications).
-    1. After creation, insert your bot's token and client id in the right fields in `demo.env`
-    2. Rename `demo.env` to `.env`
+    1. After creation, insert your bot's token and client id in the right fields in `.env.example`
+    2. Rename `.env.example` to `.env`
 
 2. Install node:
     ```

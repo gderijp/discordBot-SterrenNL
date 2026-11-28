@@ -49,7 +49,8 @@ const rest = new REST().setToken(token);
     }
 })();
 
+// force exit, because script doesn't stop automatically
 setTimeout(() => {
     console.log('Script lijkt niet automatisch te stoppen...');
-    process.exit(0); // Forceer afsluiting
+    process.exit();
 }, 5000);
