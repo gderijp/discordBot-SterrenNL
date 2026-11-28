@@ -11,7 +11,7 @@ const CONFIG = {
     INFO_ENDPOINT: 'http://live.dabmonitor.nl:8692/data/8001/8212',
     FETCH_TIMEOUT: 5000,
     MAX_INACTIVITY_SECONDS: 300,
-    INFO_UDPATE_INTERVAL: 1000,
+    INFO_UPDATE_INTERVAL: 1000,
     CONNECTION_TIMEOUT: 30_000,
 };
 
@@ -84,7 +84,7 @@ class RadioSession {
         this.updateInterval = setInterval(async () => {
             await this.updateInfo();
             await this.checkInactivity();
-        }, CONFIG.INFO_UDPATE_INTERVAL);
+        }, CONFIG.INFO_UPDATE_INTERVAL);
     }
 
     /**
@@ -100,9 +100,10 @@ class RadioSession {
                 this.prevTitle = radioInfo.title;
 
                 const content = `Nu op **SterrenNL**:\n**${radioInfo.artist}** - *${radioInfo.title}*`;
-                const files = radioInfo.imageUrl ? [radioInfo.imageUrl] : [];
+                // TODO: fix image file
+                // const files = radioInfo.imageUrl ? [radioInfo.imageUrl] : [];
 
-                await this.infoMessage.edit({content, files});
+                await this.infoMessage.edit({ content });
             }
         } catch (err) {
             if (err.name !== 'TimeoutError' && err.cause?.code !== 'ETIMEDOUT') {
@@ -169,7 +170,7 @@ class RadioSession {
             }
 
             if (this.infoMessage) {
-                await this.infoMessage.edit({content: MESSAGES.BOT_LEAVING});
+                await this.infoMessage.edit({ content: MESSAGES.BOT_LEAVING });
             }
 
             this.connection.disconnect();
